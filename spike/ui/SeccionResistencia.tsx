@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ConfigEstimador } from '../../src/core/puertos/profundidad';
 import type { ImagenRGBA } from '../../src/core/puertos/imagen';
-import type { ResultadoConfiguracion } from '../../src/core/factibilidad/benchmarkModelo';
+import {
+  configuracionMasRapida,
+  type ResultadoConfiguracion,
+} from '../../src/core/factibilidad/benchmarkModelo';
 import type { PruebaResistencia } from '../../src/core/factibilidad/informe';
 import { resumirResistencia, type MuestraResistencia } from '../../src/core/factibilidad/resistencia';
 import { resumir } from '../../src/core/estadisticas/resumen';
@@ -17,6 +20,9 @@ interface Props {
   readonly prepararImagen: () => Promise<void>;
   readonly prueba: PruebaResistencia | null;
   readonly alTerminar: (prueba: PruebaResistencia) => void;
+  /** El modelo es compartido: no se puede empezar mientras se mide en la sección 2. */
+  readonly modeloOcupado: boolean;
+  readonly alOcupar: (ocupado: boolean) => void;
 }
 
 interface Estado {
@@ -25,16 +31,25 @@ interface Estado {
 }
 
 const esperarTurno = () => new Promise<void>((r) => setTimeout(r, 0));
+const clave = (c: ConfigEstimador) => `${c.backend}-${c.precision}`;
 
 export function SeccionResistencia(props: Props) {
   const { servicios, resultadosModelo, hayWebGPU, obtenerImagen, prepararImagen, prueba, alTerminar } = props;
-  // Por defecto, la primera configuración que funcionó en la medición del modelo.
-  const funcionaron = resultadosModelo.filter((r) => !r.error && r.porTamanio.some((t) => !t.error));
-  const porDefecto: ConfigEstimador =
-    funcionaron[0] ??
-    (hayWebGPU ? { backend: 'webgpu', precision: 'fp16' } : { backend: 'wasm', precision: 'q8' });
-  const [config, setConfig] = useState<ConfigEstimador>(porDefecto);
   const [tamanio, setTamanio] = useState<number>(TAMANIOS_ENTRADA[0]);
+  // Lo que eligió el usuario a mano; si no eligió nada (o ya no es una opción), se
+  // usa la configuración más rápida en el tamaño elegido según la sección 2.
+  const [elegida, setElegida] = useState<string | null>(null);
+  const funcionaron = resultadosModelo.filter((r) => !r.error && r.porTamanio.some((t) => !t.error));
+  const respaldo: ConfigEstimador = hayWebGPU
+    ? { backend: 'webgpu', precision: 'fp16' }
+    : { backend: 'wasm', precision: 'q8' };
+  const opciones: ConfigEstimador[] = funcionaron.length
+    ? funcionaron.map(({ backend, precision }) => ({ backend, precision }))
+    : [respaldo];
+  const config: ConfigEstimador =
+    opciones.find((o) => clave(o) === elegida) ??
+    configuracionMasRapida(resultadosModelo, tamanio) ??
+    (opciones[0] as ConfigEstimador);
   const [estado, setEstado] = useState<Estado | null>(null);
   const [error, setError] = useState<string | null>(null);
   const cancelado = useRef(false);
@@ -48,6 +63,7 @@ export function SeccionResistencia(props: Props) {
   const correr = async () => {
     const { reloj, estimador, bateria, pantalla, tiempos } = servicios;
     cancelado.current = false;
+    props.alOcupar(true);
     setError(null);
     setEstado({ transcurridoMs: 0, ultima: null });
     await prepararImagen();
@@ -58,6 +74,7 @@ export function SeccionResistencia(props: Props) {
     } catch (e) {
       dejarDeOir();
       await pantalla.desactivar();
+      props.alOcupar(false);
       setEstado(null);
       setError(e instanceof Error ? e.message : String(e));
       return;
@@ -104,14 +121,12 @@ export function SeccionResistencia(props: Props) {
       dejarDeOir();
       await pantalla.desactivar();
       await estimador.liberar().catch(() => undefined);
+      props.alOcupar(false);
     }
     setEstado(null);
     alTerminar({ config, tamanio, resumen: resumirResistencia(muestras), muestras });
   };
 
-  const opciones: ConfigEstimador[] = funcionaron.length
-    ? funcionaron.map(({ backend, precision }) => ({ backend, precision }))
-    : [porDefecto];
   const r = prueba?.resumen;
 
   return (
@@ -121,19 +136,20 @@ export function SeccionResistencia(props: Props) {
         Desconectá el cargador y dejá el teléfono al aire libre, en condiciones parecidas a las reales. La
         pantalla queda encendida y el modelo corre sin parar.
       </p>
+      <p class="aviso">
+        Una sola prueba por teléfono: el informe guarda la última. Viene elegida la configuración más rápida
+        de la sección 2.
+      </p>
       <div class="botones">
         <label>
           Configuración{' '}
           <select
             disabled={estado !== null}
-            value={`${config.backend}-${config.precision}`}
-            onChange={(e) => {
-              const elegida = opciones.find((o) => `${o.backend}-${o.precision}` === e.currentTarget.value);
-              if (elegida) setConfig(elegida);
-            }}
+            value={clave(config)}
+            onChange={(e) => setElegida(e.currentTarget.value)}
           >
             {opciones.map((o) => (
-              <option key={`${o.backend}-${o.precision}`} value={`${o.backend}-${o.precision}`}>
+              <option key={clave(o)} value={clave(o)}>
                 {o.backend === 'webgpu' ? 'WebGPU' : 'WASM'} {o.precision}
               </option>
             ))}
@@ -156,7 +172,7 @@ export function SeccionResistencia(props: Props) {
       </div>
       <div class="botones">
         {estado === null ? (
-          <button type="button" onClick={correr}>
+          <button type="button" onClick={correr} disabled={props.modeloOcupado}>
             Empezar prueba de resistencia
           </button>
         ) : (
@@ -165,6 +181,9 @@ export function SeccionResistencia(props: Props) {
           </button>
         )}
       </div>
+      {props.modeloOcupado && estado === null && (
+        <p role="status">Esperá a que termine la medición del modelo.</p>
+      )}
       {error && <p class="error">{error}</p>}
       {estado && (
         <p role="status">

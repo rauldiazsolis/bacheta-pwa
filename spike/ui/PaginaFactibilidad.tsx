@@ -24,6 +24,9 @@ export function PaginaFactibilidad({ servicios }: { readonly servicios: Servicio
   const [teclas, setTeclas] = useState<readonly PruebaTeclas[]>([]);
   const [resistencia, setResistencia] = useState<PruebaResistencia | null>(null);
   const camaraIntentada = useRef(false);
+  // La medición del modelo y la prueba de resistencia comparten el estimador:
+  // nunca pueden correr a la vez (si no, una le descarga el modelo a la otra).
+  const [modeloOcupado, setModeloOcupado] = useState(false);
 
   useEffect(() => {
     void servicios.capacidades.detectar().then(setCapacidades);
@@ -74,6 +77,8 @@ export function PaginaFactibilidad({ servicios }: { readonly servicios: Servicio
           prepararImagen={prepararImagen}
           resultados={modelo}
           alTerminar={setModelo}
+          modeloOcupado={modeloOcupado}
+          alOcupar={setModeloOcupado}
         />
       )}
       <SeccionSensores
@@ -91,6 +96,8 @@ export function PaginaFactibilidad({ servicios }: { readonly servicios: Servicio
           prepararImagen={prepararImagen}
           prueba={resistencia}
           alTerminar={setResistencia}
+          modeloOcupado={modeloOcupado}
+          alOcupar={setModeloOcupado}
         />
       )}
       <SeccionExportar

@@ -9,12 +9,14 @@ Se vende para tablets y lectores de libros digitales. En Mercado Libre: _"pasado
 - Cada botón manda una tecla distinta (flechas, `PageUp`/`PageDown` o `Enter`): botón 1 = bache, botón 2 = agua, **sin doble clic** y sin la espera de 400 ms.
 - Más seguro andando: un solo toque por marca.
 
+> **Probado en la Fase 0.5:** un disparador de selfie de **un solo botón** que manda subir volumen **no funciona**. Android consume esa tecla antes que Chrome, la página no la recibe y además cambia el volumen. Tampoco sirven los botones de volumen del teléfono.
+
 ## Opción barata: disparador de selfie ("AB Shutter3" o similar)
 
 En Mercado Libre: _"control remoto bluetooth selfie disparador"_.
 
 - Suele tener 2 botones: el grande manda subir volumen (`AudioVolumeUp`) y el chico manda `Enter`. Varía según el fabricante.
-- `Enter` es el más confiable en Chrome para Android. Subir volumen puede no llegar a la página o cambiar el volumen de los tonos de la app.
+- **Solo sirve el botón que manda `Enter`** (en el AB Shutter3 suele ser el chico, marcado «Android»). El de subir volumen no llega a la página. Si el modelo tiene un solo botón, casi seguro manda volumen: **no lo compres**.
 
 ## Requisitos
 
@@ -26,4 +28,4 @@ En Mercado Libre: _"control remoto bluetooth selfie disparador"_.
 
 ## Si todavía no tenés control
 
-La app tiene 2 botones grandes en pantalla ("Bache" y "Agua"). Sirven para probar, para el perfil Caminando o para usar detenido: **tocar la pantalla andando en bici no es seguro**. Los botones de volumen del teléfono también se pueden intentar con "Detectar tecla"; la Fase 0.5 dirá si Chrome los entrega a la página.
+La app tiene 2 botones grandes en pantalla ("Bache" y "Agua"). Sirven para probar, para el perfil Caminando o para usar detenido: **tocar la pantalla andando en bici no es seguro**. **Los botones de volumen del teléfono no sirven**: en la Fase 0.5 cambiaron el volumen en el Moto Edge 40 y en el Redmi Note 12 Pro 4G, aun cancelando la acción por defecto.
