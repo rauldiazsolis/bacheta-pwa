@@ -11,6 +11,7 @@ import { PantallaEncendidaNavegador } from './pantallaEncendidaNavegador';
 import { CapacidadesNavegador } from './capacidadesNavegador';
 import { BateriaNavegador } from './bateriaNavegador';
 import { EstimadorProfundidadWorker, type PuertoWorker } from './estimadorProfundidadWorker';
+import { SonidoNavegador } from './sonidoNavegador';
 
 const reloj: Reloj = { ahoraMs: () => 42, fechaHoraMs: () => 0 };
 
@@ -248,5 +249,42 @@ describe('EstimadorProfundidadWorker', () => {
     await expect(estimador.cargar({ backend: 'webgpu', precision: 'fp16' }, () => undefined)).rejects.toThrow(
       'sin GPU',
     );
+  });
+});
+
+describe('SonidoNavegador', () => {
+  it('no suena hasta desbloquear y arma un oscilador por nota', async () => {
+    const osciladores: { frecuencia: number; inicio: number; fin: number }[] = [];
+    const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() });
+    const ctx = {
+      currentTime: 1,
+      state: 'suspended',
+      destination: {} as AudioNode,
+      resume: vi.fn(async () => undefined),
+      createGain: () => ({ gain: param(), connect: (d: unknown) => d }) as unknown as GainNode,
+      createOscillator: () => {
+        const registro = { frecuencia: 0, inicio: 0, fin: 0 };
+        osciladores.push(registro);
+        return {
+          type: '',
+          frequency: {
+            set value(v: number) {
+              registro.frecuencia = v;
+            },
+          },
+          connect: (g: unknown) => g,
+          start: (t: number) => (registro.inicio = t),
+          stop: (t: number) => (registro.fin = t),
+        } as unknown as OscillatorNode;
+      },
+    };
+    const sonido = new SonidoNavegador(() => ctx);
+    sonido.reproducir('marca-2');
+    expect(osciladores).toHaveLength(0);
+    await sonido.desbloquear();
+    expect(ctx.resume).toHaveBeenCalled();
+    sonido.reproducir('marca-2');
+    expect(osciladores.map((o) => o.frecuencia)).toEqual([700, 700]);
+    expect(osciladores[1]?.inicio).toBeGreaterThan(osciladores[0]?.fin ?? Infinity);
   });
 });

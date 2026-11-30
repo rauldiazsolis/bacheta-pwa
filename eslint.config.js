@@ -62,6 +62,25 @@ export default tseslint.config(
     },
   },
   {
+    // Los tests de src/core pueden usar los dobles sintéticos de src/simulacion
+    // (p. ej. el reloj manual); el código de producción de core, no.
+    files: ['src/core/**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: capasProhibidasEnCore.filter((c) => c !== '**/simulacion/**'),
+              message: 'src/core no puede depender de otras capas.',
+            },
+            { group: ['preact', 'preact/*'], message: 'src/core no puede depender de la UI.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/ui/**/*.{ts,tsx}', 'spike/ui/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
