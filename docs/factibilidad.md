@@ -30,7 +30,7 @@ Antes de empezar: batería por encima del 80 %, **sin cargador**, wifi activo, G
    - «Medir: quieto»: dejá el teléfono apoyado en una mesa 30 s. Aceptá el permiso de ubicación.
    - «Medir: caminando»: salí y caminá 1 minuto con el teléfono en la mano, a cielo abierto.
 4. **Teclas.** Tocá «Empezar a detectar» y apretá 2 o 3 veces cada botón: subir volumen, bajar volumen y, si tenés, cada botón del control Bluetooth. Anotá si **cambió el volumen**. Tocá «Terminar». Repetí con «Bloquear acción por defecto» marcado.
-5. **Resistencia.** Elegí la configuración más rápida que haya funcionado y 252 px. Tocá «Empezar prueba de resistencia» y dejá el teléfono **20 minutos** al aire libre (a la sombra si hace mucho calor), sin tocarlo. Si la pantalla se apaga o la página se interrumpe, anotalo.
+5. **Resistencia.** Hacé **una sola prueba por teléfono** (el informe guarda solo la última): la configuración con menor mediana a 252 px en la tabla del paso 2, y lado 252 px. En el Redmi 4G probablemente solo aparezca WASM q8. Tocá «Empezar prueba de resistencia» y dejá el teléfono **20 minutos** al aire libre (a la sombra si hace mucho calor), sin tocarlo. Si la pantalla se apaga o la página se interrumpe, anotalo.
 6. **Exportar.** Tocá «Descargar informe JSON» (queda en «Descargas») y adjuntalo al PR de la Fase 0.5, junto con lo que anotaste del volumen. El informe **no contiene fotos ni ubicaciones**.
 
 > Desde la PC se puede recorrer todo con `?modo=simulacion` (modelo simulado y pruebas acortadas): https://rauldiazsolis.github.io/bacheta-pwa/spike/?modo=simulacion
@@ -60,6 +60,13 @@ Antes de empezar: batería por encima del 80 %, **sin cargador**, wifi activo, G
 | Teléfono | Config. | Batería consumida | Ritmo inicio → final | Pérdidas de pantalla encendida |
 | -------- | ------- | ----------------- | -------------------- | ------------------------------ |
 |          |         |                   |                      |                                |
+
+## Pendientes para el PR de cierre
+
+- [ ] En «Resistencia», preseleccionar la configuración con **menor mediana a 252 px** (hoy toma la primera que funcionó en el orden de la lista).
+- [ ] Agregar en esa sección el aviso «Una sola prueba por teléfono; el informe guarda la última».
+- [ ] Completar las tablas de resultados con los JSON del Moto Edge 40 y del Redmi Note 12 Pro 4G, más lo anotado sobre el volumen.
+- [ ] Escribir las conclusiones y los parámetros para la Fase 2.
 
 ## Conclusiones y parámetros para la Fase 2
 
