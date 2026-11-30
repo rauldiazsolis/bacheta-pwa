@@ -11,6 +11,8 @@ import { PantallaEncendidaNavegador } from './pantallaEncendidaNavegador';
 import { CapacidadesNavegador } from './capacidadesNavegador';
 import { BateriaNavegador } from './bateriaNavegador';
 import { EstimadorProfundidadWorker, type PuertoWorker } from './estimadorProfundidadWorker';
+import { SonidoNavegador } from './sonidoNavegador';
+import { ExportadorNavegador } from './exportadorNavegador';
 
 const reloj: Reloj = { ahoraMs: () => 42, fechaHoraMs: () => 0 };
 
@@ -248,5 +250,64 @@ describe('EstimadorProfundidadWorker', () => {
     await expect(estimador.cargar({ backend: 'webgpu', precision: 'fp16' }, () => undefined)).rejects.toThrow(
       'sin GPU',
     );
+  });
+});
+
+describe('SonidoNavegador', () => {
+  it('no suena hasta desbloquear y arma un oscilador por nota', async () => {
+    const osciladores: { frecuencia: number; inicio: number; fin: number }[] = [];
+    const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() });
+    const ctx = {
+      currentTime: 1,
+      state: 'suspended',
+      destination: {} as AudioNode,
+      resume: vi.fn(async () => undefined),
+      createGain: () => ({ gain: param(), connect: (d: unknown) => d }) as unknown as GainNode,
+      createOscillator: () => {
+        const registro = { frecuencia: 0, inicio: 0, fin: 0 };
+        osciladores.push(registro);
+        return {
+          type: '',
+          frequency: {
+            set value(v: number) {
+              registro.frecuencia = v;
+            },
+          },
+          connect: (g: unknown) => g,
+          start: (t: number) => (registro.inicio = t),
+          stop: (t: number) => (registro.fin = t),
+        } as unknown as OscillatorNode;
+      },
+    };
+    const sonido = new SonidoNavegador(() => ctx);
+    sonido.reproducir('marca-2');
+    expect(osciladores).toHaveLength(0);
+    await sonido.desbloquear();
+    expect(ctx.resume).toHaveBeenCalled();
+    sonido.reproducir('marca-2');
+    expect(osciladores.map((o) => o.frecuencia)).toEqual([700, 700]);
+    expect(osciladores[1]?.inicio).toBeGreaterThan(osciladores[0]?.fin ?? Infinity);
+  });
+});
+
+describe('ExportadorNavegador', () => {
+  it('comparte con la hoja de Android si se puede y distingue la cancelación', async () => {
+    const compartidos: string[] = [];
+    let cancelar = false;
+    const exp = new ExportadorNavegador({
+      canShare: () => true,
+      share: async ({ files }) => {
+        if (cancelar) throw new DOMException('cancelado', 'AbortError');
+        compartidos.push(files[0]?.name ?? '');
+      },
+    });
+    expect(exp.puedeCompartir('a.bacheta.zip', 'application/zip')).toBe(true);
+    expect(await exp.compartir('a.bacheta.zip', new Uint8Array([1]), 'application/zip')).toBe('compartido');
+    cancelar = true;
+    expect(await exp.compartir('a.bacheta.zip', new Uint8Array([1]), 'application/zip')).toBe('cancelado');
+    expect(compartidos).toEqual(['a.bacheta.zip']);
+    const sinShare = new ExportadorNavegador({});
+    expect(sinShare.puedeCompartir('a', 'application/zip')).toBe(false);
+    expect(await sinShare.compartir('a', new Uint8Array(), 'application/zip')).toBe('no-soportado');
   });
 });

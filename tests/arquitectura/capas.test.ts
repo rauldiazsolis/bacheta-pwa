@@ -37,6 +37,14 @@ describe('reglas de capas', () => {
     expect(errores.filter((e) => e === 'no-restricted-imports')).toHaveLength(2);
   });
 
+  it('solo los tests de src/core pueden usar los dobles de src/simulacion', async () => {
+    const codigo = "import { a } from '../simulacion/a';\nexport const b = a;\n";
+    expect(await erroresDe(codigo, 'src/core/x.ts')).toContain('no-restricted-imports');
+    expect(await erroresDe(codigo, 'src/core/x.test.ts')).toEqual([]);
+    const hardware = "import { a } from '../hardware/a';\nexport const b = a;\n";
+    expect(await erroresDe(hardware, 'src/core/x.test.ts')).toContain('no-restricted-imports');
+  });
+
   it('src/ui no puede importar de hardware', async () => {
     const errores = await erroresDe(
       "import { a } from '../hardware/a';\nexport const b = a;\n",

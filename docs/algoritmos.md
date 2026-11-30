@@ -12,6 +12,19 @@ Medidos en el Moto Edge 40 y el Redmi Note 12 Pro 4G ([`factibilidad.md`](factib
 - **Visión:** WebGPU fp16 a 252 px, ritmo de diseño 1,2 fps sostenidos y detección con un solo cuadro (ver la sección 7 y la decisión 0006).
 - **Control:** las teclas de volumen (del teléfono o de un disparador Bluetooth) no llegan a la página: Android las consume antes que Chrome. Se usa un control que mande `Enter` o teclas de página, o los botones en pantalla.
 
+## 0.1. Ajustes al implementar la Fase 1
+
+Decisiones del [plan de la Fase 1](plan-fase-1.md); los parámetros están en `src/core/perfiles/perfiles.ts`.
+
+- **Aceleración vertical:** `a_v = aceleración_sin_gravedad · ĝ`; solo si el teléfono no la entrega, `a_total · ĝ − |g|` con `|g|` calibrada en reposo (desvío de |a| ≤ 0,1 m/s² durante 1 s). ĝ no se usa durante la primera constante de tiempo del filtro.
+- **Línea base:** la ventana RMS de 2 s termina 0,25 s antes del instante evaluado y exige 1 s de datos. Un golpe se cierra a los 0,15 s o cuando deja de superar el umbral, y se informa con el instante y el valor de su pico.
+- **Arranque y pausa:** «durante 3 s» significa que todas las lecturas aceptadas en esos 3 s superan el umbral (a 1 Hz, la cuarta lectura). En Caminando arranca con desplazamiento neto ≥ max(8 m, precisión actual) desde la primera lectura por encima de 2,5 km/h, y también pausa si el desplazamiento neto en 8 s es < 3 m. Si el GPS no informa velocidad, se calcula con la lectura anterior.
+- **Esquive:** además de volver a ± 20° del rumbo inicial, la maniobra tiene que alejarse al menos 25° y desandar al menos la mitad. Con el soporte en el manillar mide el giro del manubrio: se valida con grabaciones.
+- **Odómetro:** integra v · dt (trapecios) solo mientras se releva; la distancia de una pasada cuenta desde el arranque.
+- **Agrupamiento:** dos marcas manuales no se agrupan entre sí (el usuario marcó dos veces a propósito); una manual sí confirma una automática. Deshacer quita la última marca manual: si confirmaba un impacto, el impacto vuelve a quedar pendiente.
+- **Control:** el clic sale al soltar (sin espera con 2 botones); mantener se dispara a los 800 ms con el botón apretado; si llega un «pulsar» sin «soltar», la pulsación anterior cuenta como clic; un control que no manda «soltar» marca en cada pulsación. Los botones marcan también en `esperando` y `pausada`; el IMU solo detecta en `relevando`.
+- **Foto de evidencia:** búfer de cuadros a 2 fps con 4 s de pasado. Para un impacto se usa el cuadro de `t − 2,5 m / max(v, v_min)`; para una marca manual, el de `t − 0,5 s`.
+
 ## 1. Arranque y pausa automáticos
 
 Máquina de estados `detenida → esperando → relevando ⇄ pausada → detenida`, con histéresis para que la deriva del GPS con el teléfono quieto no la active sola.

@@ -4,9 +4,9 @@ Progressive Web App (PWA) móvil (Android/Chrome) para relevar baches, veredas r
 
 Pensada y probada primero en **San Miguel de Tucumán, Argentina** (asfalto, adoquín/granito y calles de tierra).
 
-> **Estado:** Fase 0.5 — factibilidad en teléfonos reales. La app todavía no releva. Ver [`docs/plan.md`](docs/plan.md).
+> **Estado:** Fase 1 — releva con sensores (GPS e IMU), botones y foto de evidencia; graba tramos crudos y los reproduce. La visión llega en la Fase 2. Ver [`docs/plan.md`](docs/plan.md).
 >
-> **Probala:** https://rauldiazsolis.github.io/bacheta-pwa/ (Chrome en Android). Mediciones: https://rauldiazsolis.github.io/bacheta-pwa/spike/
+> **Probala:** https://rauldiazsolis.github.io/bacheta-pwa/ (Chrome en Android). **Simulador para la PC:** https://rauldiazsolis.github.io/bacheta-pwa/?modo=simulacion · Mediciones de la Fase 0.5: https://rauldiazsolis.github.io/bacheta-pwa/spike/
 
 ## Capacidades Principales (PoC)
 
@@ -57,6 +57,8 @@ Para probar en el teléfono contra el servidor de desarrollo hace falta HTTPS (c
 - [`docs/decisiones/`](docs/decisiones/) — registro de decisiones técnicas.
 - [`docs/factibilidad.md`](docs/factibilidad.md) — protocolo y resultados de la Fase 0.5.
 - [`docs/compra-control.md`](docs/compra-control.md) — qué control Bluetooth comprar.
+- [`docs/plan-fase-1.md`](docs/plan-fase-1.md) — plan y decisiones de la Fase 1.
+- [`docs/grabaciones.md`](docs/grabaciones.md) — cómo grabar tramos reales y reproducirlos en la PC.
 
 ## Privacidad
 

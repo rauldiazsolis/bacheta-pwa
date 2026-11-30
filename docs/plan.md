@@ -47,6 +47,8 @@ Plan aprobado al cierre de la Fase 0 de planificación. Los cambios posteriores 
 
 ### Fase 1 — Base PWA, sensores, control, grabación y revisión
 
+Plan detallado y decisiones tomadas al aprobarla: [`plan-fase-1.md`](plan-fase-1.md).
+
 - **Entregables:** perfiles y arranque/pausa con histéresis; detector de impactos (gravedad, línea base adaptativa, severidad) y de esquive; control (1 clic, 2 clics, mantener, asignación por perfil, detectar tecla, botones en pantalla); tonos; pantalla encendida y pantalla negra; proyección hacia adelante, estimación entre lecturas GPS y agrupamiento; IndexedDB persistente; foto de evidencia; grabación cruda, reproductor y simulador sintético; pantalla de revisión.
 - **Tests unitarios:** normalización por velocidad (incluido el piso con v → 0); línea base sobre adoquín simulado; doble clic, clic simple, mantener y repetición de teclas con reloj falso; histéresis por perfil incluida la deriva del GPS quieto; proyección y estimación contra valores calculados a mano; agrupamiento dentro de una pasada y entre pasadas; IndexedDB con `fake-indexeddb`; grabar → reproducir da lo mismo.
 - **De punta a punta:** simulador → detecciones → revisión; la misma sesión reproducida da exactamente las mismas detecciones.

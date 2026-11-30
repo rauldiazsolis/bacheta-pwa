@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('base de la PWA (Fase 0)', () => {
+test.describe('base de la PWA', () => {
   test('carga la pantalla inicial en español', async ({ page }) => {
     await page.goto('./');
     await expect(page).toHaveTitle('Bacheta');

@@ -10,3 +10,4 @@ Cada decisión técnica relevante se documenta en un archivo numerado: contexto,
 | [0004](0004-grabar-reproducir.md)       | Arquitectura de grabación y reproducción                 | Aceptada                        |
 | [0005](0005-privacidad-datos.md)        | Privacidad: datos reales fuera del repo                  | Aceptada                        |
 | [0006](0006-vision-solo-webgpu-fp16.md) | Visión solo con WebGPU fp16                              | Aceptada                        |
+| [0007](0007-formato-grabacion.md)       | Formato de las grabaciones crudas                        | Aceptada                        |
