@@ -1,4 +1,4 @@
-import type { Vector3 } from '../puertos/comunes';
+import type { Vector3 } from '../core/puertos/comunes';
 
 type Matriz = readonly [Vector3, Vector3, Vector3];
 
@@ -16,7 +16,7 @@ const traspuesta = (m: Matriz): Matriz => [
 ];
 
 /**
- * Ayuda de tests: devuelve una función que expresa un vector del mundo en
+ * Devuelve una función que expresa un vector del mundo en
  * los ejes de un teléfono girado (guiñada, cabeceo y rolido en grados).
  */
 export function rotador(guinada: number, cabeceo: number, rolido: number): (v: Vector3) => Vector3 {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Vector3 } from '../puertos/comunes';
 import type { LecturaMovimiento } from '../puertos/sensores';
 import { EstimadorVertical } from './gravedad';
-import { rotador } from './rotacion.prueba';
+import { rotador } from '../../simulacion/rotacion';
 
 const G = 9.65;
 

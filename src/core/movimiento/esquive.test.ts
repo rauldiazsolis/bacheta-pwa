@@ -3,7 +3,7 @@ import type { Vector3 } from '../puertos/comunes';
 import type { LecturaMovimiento } from '../puertos/sensores';
 import { PERFILES } from '../perfiles/perfiles';
 import { DetectorEsquive, tasaGiroVertical, type Esquive } from './esquive';
-import { rotador } from './rotacion.prueba';
+import { rotador } from '../../simulacion/rotacion';
 
 const P = PERFILES.bici.esquive;
 const HZ = 60;
