@@ -57,7 +57,7 @@ export interface ParametrosEsquive {
   readonly tasaGiroUmbralGradosS: number;
   /** El rumbo tiene que volver a ± esto del inicial (°). */
   readonly toleranciaRumboGrados: number;
-  /** La maniobra tiene que alejarse al menos esto del rumbo inicial (°). */
+  /** La maniobra tiene que alejarse al menos esto del rumbo inicial (°); al volver, desandar al menos la mitad. */
   readonly desvioMinimoGrados: number;
   /** Tiempo máximo para volver al rumbo (s). */
   readonly ventanaS: number;
@@ -114,7 +114,7 @@ const ESQUIVE_BASE: ParametrosEsquive = {
   activo: true,
   tasaGiroUmbralGradosS: 60,
   toleranciaRumboGrados: 20,
-  desvioMinimoGrados: 20,
+  desvioMinimoGrados: 25,
   ventanaS: 2,
   cambioRumboGpsMaximoGrados: 20,
   proyeccionM: 2,
