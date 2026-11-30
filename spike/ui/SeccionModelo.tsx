@@ -17,6 +17,9 @@ interface Props {
   readonly prepararImagen: () => Promise<void>;
   readonly resultados: readonly ResultadoConfiguracion[];
   readonly alTerminar: (resultados: ResultadoConfiguracion[]) => void;
+  /** El modelo es compartido con la prueba de resistencia. */
+  readonly modeloOcupado: boolean;
+  readonly alOcupar: (ocupado: boolean) => void;
 }
 
 const clave = (c: ConfigEstimador) => `${c.backend}-${c.precision}`;
@@ -36,6 +39,8 @@ export function SeccionModelo({
   prepararImagen,
   resultados,
   alTerminar,
+  modeloOcupado,
+  alOcupar,
 }: Props) {
   const posibles = configuracionesPosibles(hayWebGPU);
   const [elegidas, setElegidas] = useState<ReadonlySet<string>>(() => new Set(posibles.map(clave)));
@@ -53,6 +58,7 @@ export function SeccionModelo({
   const medir = async () => {
     setAviso(null);
     setAvance('Preparando…');
+    alOcupar(true);
     await prepararImagen();
     const r = await medirModelo({
       estimador: servicios.estimador,
@@ -62,7 +68,7 @@ export function SeccionModelo({
       tamanios: TAMANIOS_ENTRADA,
       cuadros: servicios.tiempos.cuadrosBenchmark,
       alAvanzar: (a) => setAvance(describirAvance(a)),
-    });
+    }).finally(() => alOcupar(false));
     setAvance(null);
     alTerminar(r);
   };
@@ -88,10 +94,10 @@ export function SeccionModelo({
         ))}
       </fieldset>
       <div class="botones">
-        <button type="button" onClick={medir} disabled={avance !== null || elegidas.size === 0}>
+        <button type="button" onClick={medir} disabled={modeloOcupado || elegidas.size === 0}>
           Medir modelo
         </button>
-        <button type="button" class="secundario" onClick={borrar} disabled={avance !== null}>
+        <button type="button" class="secundario" onClick={borrar} disabled={modeloOcupado}>
           Borrar modelo descargado
         </button>
       </div>
@@ -128,7 +134,9 @@ export function SeccionModelo({
                       <td>{i === 0 ? ms(r.cargaMs) : ''}</td>
                       <td>
                         {i === 0 && r.descarga
-                          ? `${megabytes(r.descarga.bytes)} · ${num(r.descarga.mbps, 1, 'Mbps')}`
+                          ? r.descargaDesdeCache
+                            ? `${megabytes(r.descarga.bytes)} · desde caché`
+                            : `${megabytes(r.descarga.bytes)} · ${num(r.descarga.mbps, 1, 'Mbps')}`
                           : ''}
                       </td>
                       <td>{t.tamanio}</td>

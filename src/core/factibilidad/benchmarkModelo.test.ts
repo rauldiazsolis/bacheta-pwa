@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Reloj } from '../puertos/reloj';
 import type { ConfigEstimador, EstimadorProfundidad, ProgresoCarga } from '../puertos/profundidad';
-import { configuracionesPosibles, medirModelo } from './benchmarkModelo';
+import {
+  configuracionMasRapida,
+  configuracionesPosibles,
+  medirModelo,
+  type ResultadoConfiguracion,
+} from './benchmarkModelo';
 
 /** Reloj manual: el estimador falso lo adelanta para simular tiempos de inferencia. */
 function crearReloj(): Reloj & { avanzar(ms: number): void } {
@@ -113,6 +118,60 @@ describe('medirModelo', () => {
     });
     expect(etapas[0]).toBe('cargando');
     expect(cuadrosVistos).toBe(3);
+  });
+});
+
+describe('descarga desde la caché', () => {
+  it('marca la segunda carga de la misma precisión (WebGPU q8 y WASM q8 comparten archivo)', async () => {
+    const reloj = crearReloj();
+    const resultados = await medirModelo({
+      estimador: crearEstimador(reloj),
+      reloj,
+      obtenerImagen: imagen,
+      configuraciones: configuracionesPosibles(true),
+      tamanios: [14],
+      cuadros: 1,
+    });
+    expect(resultados.map((r) => r.descargaDesdeCache)).toEqual([false, false, true]);
+  });
+});
+
+describe('configuracionMasRapida', () => {
+  const resultado = (
+    backend: 'webgpu' | 'wasm',
+    precision: 'fp16' | 'q8',
+    medianas: Record<number, number | 'error'>,
+    error: string | null = null,
+  ): ResultadoConfiguracion => ({
+    backend,
+    precision,
+    cargaMs: 1,
+    descarga: null,
+    descargaDesdeCache: false,
+    error,
+    porTamanio: Object.entries(medianas).map(([tamanio, m]) => ({
+      tamanio: Number(tamanio),
+      primerCuadroMs: 1,
+      tiemposMs: [],
+      resumen: m === 'error' ? null : { n: 1, minimo: m, maximo: m, media: m, mediana: m, p95: m, desvio: 0 },
+      error: m === 'error' ? 'El modelo no está cargado' : null,
+    })),
+  });
+
+  it('elige la menor mediana en el tamaño pedido (caso Redmi: WASM gana a WebGPU q8)', () => {
+    const r = [
+      resultado('webgpu', 'fp16', {}, 'The device (webgpu) does not support fp16.'),
+      resultado('webgpu', 'q8', { 252: 4167, 392: 12478 }),
+      resultado('wasm', 'q8', { 252: 3579 }),
+    ];
+    expect(configuracionMasRapida(r, 252)).toEqual({ backend: 'wasm', precision: 'q8' });
+    expect(configuracionMasRapida(r, 392)).toEqual({ backend: 'webgpu', precision: 'q8' });
+  });
+
+  it('descarta tamaños con error y devuelve null si nada sirve', () => {
+    const r = [resultado('wasm', 'q8', { 252: 'error' })];
+    expect(configuracionMasRapida(r, 252)).toBeNull();
+    expect(configuracionMasRapida([], 252)).toBeNull();
   });
 });
 

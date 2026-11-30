@@ -54,7 +54,9 @@ Plan aprobado al cierre de la Fase 0 de planificación. Los cambios posteriores 
 
 ### Fase 2 — Motor de visión
 
-- **Entregables:** worker de visión con selección de formato, descarga con progreso y caché; geometría de cámara; 3 líneas trapezoidales y pantalla de calibración; ajuste del plano del suelo y anomalías por franja con confirmación entre cuadros; detector de agua con interruptor de lluvia; fusión con confianza; reducción automática de cuadros por calor; filtro de nitidez; simulador con videos y mapas de profundidad sintéticos; script de evaluación de precisión sobre grabaciones etiquetadas.
+Parámetros de partida medidos en la Fase 0.5 (ver `factibilidad.md` y la decisión 0006): WebGPU fp16 a 252 px, 1,2 fps sostenidos, detección con un solo cuadro y visión desactivada en teléfonos sin `shader-f16`.
+
+- **Entregables:** worker de visión con verificación de requisitos (`shader-f16` y ritmo tras precalentar), descarga con progreso y caché; geometría de cámara; 3 líneas trapezoidales y pantalla de calibración; ajuste del plano del suelo y anomalías por franja con confirmación entre cuadros; detector de agua con interruptor de lluvia; fusión con confianza; reducción automática de cuadros por calor; filtro de nitidez; simulador con videos y mapas de profundidad sintéticos; script de evaluación de precisión sobre grabaciones etiquetadas.
 - **Tests:** geometría (filas a 1,5 / 2,5 / 3,5 m); anomalías sobre arreglos simulados (suelo plano, bache, cordón, ruido); agua sobre imágenes sintéticas con casos negativos (sombra, pintura vial); fusión; protocolo del worker con estimador falso; de punta a punta con cámara falsa y video sintético; prueba manual opcional con el modelo real.
 
 ### Fase 3 — Mapa, exportación y pulido

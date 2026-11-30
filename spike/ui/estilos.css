@@ -94,3 +94,8 @@ td {
   list-style: none;
   padding: 0;
 }
+
+.aviso {
+  border-left: 4px solid var(--acento);
+  padding-left: 0.75rem;
+}

@@ -2,6 +2,16 @@
 
 Todos los valores numéricos son **iniciales**: se ajustan con los resultados de la Fase 0.5 y con las grabaciones reales de la Fase 1. Cada uno será un parámetro del perfil, no una constante enterrada en el código.
 
+## 0. Ajustes tras la Fase 0.5
+
+Medidos en el Moto Edge 40 y el Redmi Note 12 Pro 4G ([`factibilidad.md`](factibilidad.md)):
+
+- **Gravedad de referencia:** se calibra en reposo al iniciar la sesión (se midió 9,61–9,70 m/s², no 9,81).
+- **GPS al arrancar:** se esperan 3 lecturas seguidas con precisión ≤ 15 m antes de habilitar el arranque automático (en frío la precisión llegó a 150 m).
+- **Deriva del GPS quieto:** hasta 2,0 km/h. Los umbrales de la tabla de arranque se mantienen; en Caminando son indispensables los 8 m recorridos y la precisión ≤ 15 m.
+- **Visión:** WebGPU fp16 a 252 px, ritmo de diseño 1,2 fps sostenidos y detección con un solo cuadro (ver la sección 7 y la decisión 0006).
+- **Control:** los botones de volumen no sirven (siempre cambian el volumen); se usa un control Bluetooth.
+
 ## 1. Arranque y pausa automáticos
 
 Máquina de estados `detenida → esperando → relevando ⇄ pausada → detenida`, con histéresis para que la deriva del GPS con el teléfono quieto no la active sola.
@@ -63,7 +73,7 @@ Con un control de 2 botones, cada botón tiene su tipo y el doble clic no hace f
 - Altura de la cámara `h` (configurada una vez), inclinación hacia abajo del eje óptico `β` y rolado `ρ` calculados en cada cuadro a partir de ĝ.
 - Distancia focal en píxeles: `f = (H / 2) / tan(FOV_v / 2)` (FOV vertical con valor por defecto ajustable).
 - Un punto del suelo a distancia d está a un ángulo de depresión `φ = atan(h / d)`; su fila en la imagen es `y = c_y + f · tan(φ − β)`. La línea se rota `ρ` alrededor del centro.
-- Lado de entrada del modelo: múltiplo de 14 px (252 o 392 según la Fase 0.5).
+- Lado de entrada del modelo: múltiplo de 14 px. Tras la Fase 0.5: **252 px**, o una entrada no cuadrada recortada a la calzada con costo similar.
 - Distancias por defecto: **1,5 / 2,5 / 3,5 m**. Cada franja abarca d ± 0,25 m y un ancho de calzada configurable (trapecio por perspectiva).
 - Si β cae fuera de 10°–50° o |ρ| > 15°, la visión se suspende con un tono.
 
@@ -74,11 +84,11 @@ El modelo devuelve **disparidad relativa** (inversa de la profundidad, a menos d
 1. Se ajusta `disp(y) ≈ a · y + b` con un método robusto sobre la región de calzada (las tres franjas y su entorno). La escala y el desplazamiento desconocidos quedan absorbidos por a y b.
 2. En cada franja se calcula el residuo `r = disp − (a · y + b)`, normalizado por la disparidad esperada.
 3. **Bache:** tramo contiguo con `r < −r_min` (más lejos que el suelo) y ancho ≥ 15 cm a esa distancia. **Saliente u obstáculo:** `r > r_min`.
-4. **Confirmación entre cuadros:** la anomalía proyectada al suelo debe reaparecer en una franja más cercana en el cuadro siguiente (o cuadros siguientes), consistente con la velocidad. Sube la confianza y filtra ruido de un solo cuadro.
+4. **Confirmación entre cuadros** (solo a baja velocidad): la anomalía proyectada al suelo reaparece en una franja más cercana en el cuadro siguiente, consistente con la velocidad. Sube la confianza, pero **no es requisito**: a 1,2 fps sostenidos, por encima de ~9 km/h un bache puede verse en un solo cuadro. En ese caso el golpe del IMU al pasar por encima actúa como confirmación.
 
 ### Cuadros por segundo
 
-La cobertura sin huecos exige `fps ≥ v / tramo cubierto`. A 20 km/h (5,6 m/s) y un tramo de 1,5 a 3,5 m hace falta ≈ 3 fps; con menos, se pierde cobertura (se registra). Si el tiempo por cuadro sube (calor), se baja la resolución o los fps y suena un tono de aviso.
+La cobertura sin huecos exige `fps ≥ v / tramo cubierto`. A 20 km/h (5,6 m/s) y un tramo de 1,5 a 3,5 m hace falta ≈ 3 fps. **Medido en la Fase 0.5: 1,2 fps sostenidos** en el Edge 40, así que la cobertura es parcial por encima de ~9 km/h; la fracción cubierta se registra en cada sesión. En la Fase 2 se evalúa extender las franjas hasta ~5 m. Si el tiempo por cuadro sube (calor), se baja la resolución o los fps y suena un tono de aviso.
 
 ### Nitidez
 

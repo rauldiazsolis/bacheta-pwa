@@ -14,7 +14,7 @@ Se vende para tablets y lectores de libros digitales. En Mercado Libre: _"pasado
 En Mercado Libre: _"control remoto bluetooth selfie disparador"_.
 
 - Suele tener 2 botones: el grande manda subir volumen (`AudioVolumeUp`) y el chico manda `Enter`. Varía según el fabricante.
-- `Enter` es el más confiable en Chrome para Android. Subir volumen puede no llegar a la página o cambiar el volumen de los tonos de la app.
+- **Solo sirve el botón que manda `Enter`.** El de subir volumen cambia el volumen de los tonos de la app (confirmado en la Fase 0.5). Elegí un modelo en el que al menos un botón mande `Enter`, o el pasador de páginas.
 
 ## Requisitos
 
@@ -26,4 +26,4 @@ En Mercado Libre: _"control remoto bluetooth selfie disparador"_.
 
 ## Si todavía no tenés control
 
-La app tiene 2 botones grandes en pantalla ("Bache" y "Agua"). Sirven para probar, para el perfil Caminando o para usar detenido: **tocar la pantalla andando en bici no es seguro**. Los botones de volumen del teléfono también se pueden intentar con "Detectar tecla"; la Fase 0.5 dirá si Chrome los entrega a la página.
+La app tiene 2 botones grandes en pantalla ("Bache" y "Agua"). Sirven para probar, para el perfil Caminando o para usar detenido: **tocar la pantalla andando en bici no es seguro**. **Los botones de volumen del teléfono no sirven**: en la Fase 0.5 cambiaron el volumen en el Moto Edge 40 y en el Redmi Note 12 Pro 4G, aun cancelando la acción por defecto.

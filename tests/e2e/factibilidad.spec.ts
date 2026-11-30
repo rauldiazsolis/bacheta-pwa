@@ -21,6 +21,10 @@ test('la página de factibilidad mide todo y exporta un informe sin datos privad
 
   // 2. Modelo simulado.
   await page.getByRole('button', { name: 'Medir modelo' }).click();
+  // Mientras se mide el modelo, la resistencia no puede usar el mismo estimador.
+  const empezarResistencia = page.getByRole('button', { name: 'Empezar prueba de resistencia' });
+  await expect(empezarResistencia).toBeDisabled();
+  await expect(page.getByText('Esperá a que termine la medición del modelo.')).toBeVisible();
   const tablaModelo = page.locator('[data-prueba="resultados-modelo"]');
   await expect(tablaModelo).toBeVisible({ timeout: 20_000 });
   await expect(tablaModelo).toContainText('WASM q8');
@@ -56,8 +60,12 @@ test('la página de factibilidad mide todo y exporta un informe sin datos privad
   await expect(tablaTeclas).toContainText('Enter');
   await expect(tablaTeclas).toContainText('PageDown');
 
-  // 5. Resistencia (3 s en simulación).
-  await page.getByRole('button', { name: 'Empezar prueba de resistencia' }).click();
+  // 5. Resistencia (3 s en simulación), con la configuración más rápida preseleccionada.
+  await expect(empezarResistencia).toBeEnabled();
+  await expect(page.getByLabel('Configuración')).toHaveValue('wasm-q8');
+  await expect(page.getByText(/Una sola prueba por teléfono/)).toBeVisible();
+  await empezarResistencia.click();
+  await expect(page.getByRole('button', { name: 'Medir modelo' })).toBeDisabled();
   await expect(page.locator('[data-prueba="resultados-resistencia"]')).toBeVisible({ timeout: 15_000 });
 
   // 6. Exportar.

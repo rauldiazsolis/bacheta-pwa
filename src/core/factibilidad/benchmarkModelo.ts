@@ -10,6 +10,11 @@ export interface ResultadoConfiguracion {
   /** Tiempo total de carga (descarga + inicialización), en ms. */
   readonly cargaMs: number | null;
   readonly descarga: ResumenDescarga | null;
+  /**
+   * true si los archivos de esta precisión ya se habían cargado antes en la
+   * misma medición: la "descarga" sale de la caché y no mide la red.
+   */
+  readonly descargaDesdeCache: boolean;
   readonly porTamanio: readonly ResultadoTamanio[];
   /** Mensaje de error si la configuración no pudo cargarse. */
   readonly error: string | null;
@@ -62,6 +67,8 @@ const mensaje = (e: unknown): string => (e instanceof Error ? e.message : String
 export async function medirModelo(opciones: OpcionesBenchmark): Promise<ResultadoConfiguracion[]> {
   const { estimador, reloj, configuraciones, tamanios, cuadros, alAvanzar, cancelado } = opciones;
   const resultados: ResultadoConfiguracion[] = [];
+  // WebGPU q8 y WASM q8 usan el mismo archivo: la segunda carga sale de la caché.
+  const precisionesCargadas = new Set<ConfigEstimador['precision']>();
 
   for (const config of configuraciones) {
     if (cancelado?.()) break;
@@ -78,11 +85,20 @@ export async function medirModelo(opciones: OpcionesBenchmark): Promise<Resultad
         });
       });
     } catch (e) {
-      resultados.push({ ...config, cargaMs: null, descarga: null, porTamanio: [], error: mensaje(e) });
+      resultados.push({
+        ...config,
+        cargaMs: null,
+        descarga: null,
+        descargaDesdeCache: false,
+        porTamanio: [],
+        error: mensaje(e),
+      });
       await estimador.liberar().catch(() => undefined);
       continue;
     }
     const fin = reloj.ahoraMs();
+    const descargaDesdeCache = precisionesCargadas.has(config.precision);
+    precisionesCargadas.add(config.precision);
 
     const porTamanio: ResultadoTamanio[] = [];
     for (const tamanio of tamanios) {
@@ -94,6 +110,7 @@ export async function medirModelo(opciones: OpcionesBenchmark): Promise<Resultad
       ...config,
       cargaMs: fin - inicio,
       descarga: seguidor.resumen(fin),
+      descargaDesdeCache,
       porTamanio,
       error: null,
     });
@@ -125,6 +142,26 @@ async function medirTamanio(
   } catch (e) {
     return { tamanio, primerCuadroMs, tiemposMs, resumen: resumir(tiemposMs), error: mensaje(e) };
   }
+}
+
+/**
+ * La configuración con menor mediana en el tamaño pedido, entre las que
+ * funcionaron sin error. Devuelve null si ninguna sirve.
+ */
+export function configuracionMasRapida(
+  resultados: readonly ResultadoConfiguracion[],
+  tamanio: number,
+): ConfigEstimador | null {
+  let mejor: { config: ConfigEstimador; mediana: number } | null = null;
+  for (const r of resultados) {
+    if (r.error) continue;
+    const medicion = r.porTamanio.find((t) => t.tamanio === tamanio);
+    const mediana = medicion && !medicion.error ? medicion.resumen?.mediana : undefined;
+    if (mediana === undefined) continue;
+    if (!mejor || mediana < mejor.mediana)
+      mejor = { config: { backend: r.backend, precision: r.precision }, mediana };
+  }
+  return mejor?.config ?? null;
 }
 
 /** Configuraciones a probar según lo que soporta el teléfono. */
