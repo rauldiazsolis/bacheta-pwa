@@ -9,12 +9,14 @@ Se vende para tablets y lectores de libros digitales. En Mercado Libre: _"pasado
 - Cada botón manda una tecla distinta (flechas, `PageUp`/`PageDown` o `Enter`): botón 1 = bache, botón 2 = agua, **sin doble clic** y sin la espera de 400 ms.
 - Más seguro andando: un solo toque por marca.
 
+> **Probado en la Fase 0.5:** un disparador de selfie de **un solo botón** que manda subir volumen **no funciona**. Android consume esa tecla antes que Chrome, la página no la recibe y además cambia el volumen. Tampoco sirven los botones de volumen del teléfono.
+
 ## Opción barata: disparador de selfie ("AB Shutter3" o similar)
 
 En Mercado Libre: _"control remoto bluetooth selfie disparador"_.
 
 - Suele tener 2 botones: el grande manda subir volumen (`AudioVolumeUp`) y el chico manda `Enter`. Varía según el fabricante.
-- **Solo sirve el botón que manda `Enter`.** El de subir volumen cambia el volumen de los tonos de la app (confirmado en la Fase 0.5). Elegí un modelo en el que al menos un botón mande `Enter`, o el pasador de páginas.
+- **Solo sirve el botón que manda `Enter`** (en el AB Shutter3 suele ser el chico, marcado «Android»). El de subir volumen no llega a la página. Si el modelo tiene un solo botón, casi seguro manda volumen: **no lo compres**.
 
 ## Requisitos
 

@@ -72,7 +72,7 @@ Caminando con el teléfono en la mano, el módulo de la aceleración tiene un de
 
 ### Teclas
 
-En los dos teléfonos, los botones de volumen **cambiaron el volumen en todos los casos, con y sin «Bloquear acción por defecto»**. Los informes no tienen teclas registradas: _pendiente de confirmar si la página llegó a mostrar algún evento_.
+En los dos teléfonos, los botones de volumen del teléfono y el de un disparador de selfie Bluetooth de un solo botón (que manda subir volumen) **cambiaron el volumen en todos los casos, con y sin «Bloquear acción por defecto»**. La página quedó en «Esperando un botón…»: **Android consume la tecla de volumen antes que Chrome** y la página nunca recibe el evento. Por eso los informes no tienen teclas registradas.
 
 ### Resistencia (20 min, 252 px, pantalla siempre encendida)
 
@@ -96,7 +96,7 @@ En el Edge 40 el ritmo baja en dos escalones (a ~1 y ~3 minutos) y después qued
 9. **Sensores:** 60 Hz con giroscopio y aceleración sin gravedad en ambos. La gravedad medida en reposo es 9,61–9,70 m/s², no 9,81: hay que calibrarla en reposo al iniciar.
 10. **Caminando**, los pasos producen picos de ~2,5 m/s²: se confirma desactivar el detector de impactos en ese perfil.
 11. **GPS:** 1 Hz quieto y ~1,9 Hz en movimiento. Al arrancar en frío la precisión llega a 150 m (p95 de 41–115 m quieto); caminando a cielo abierto mejora a 3–5 m. Con el teléfono quieto, la deriva llega a 2,0 km/h, apenas debajo del umbral de 2,5 km/h del perfil Caminando: hay que mantener los requisitos de 8 m recorridos y precisión ≤ 15 m.
-12. **Los botones de volumen no sirven como control**: siempre cambian el volumen (y con él, el de los tonos de la app), aun cancelando la acción por defecto. Hace falta un control Bluetooth que mande `Enter` o teclas de página (ver `compra-control.md`).
+12. **Ninguna tecla de volumen sirve como control**, ni la del teléfono ni la de un disparador Bluetooth: Android la consume antes que Chrome, la página no recibe nada y además cambia el volumen de los tonos. Hace falta un control que mande `Enter` o teclas de página (ver `compra-control.md`). Hasta conseguirlo, se usan los botones en pantalla.
 
 ## Parámetros para la Fase 2 (y ajustes para la Fase 1)
 
@@ -110,7 +110,7 @@ En el Edge 40 el ritmo baja en dos escalones (a ~1 y ~3 minutos) y después qued
 | Precalentamiento                 | 1 inferencia al iniciar la sesión, antes del arranque automático                                                    | Conclusión 8       |
 | Gravedad de referencia (Fase 1)  | Calibrada en reposo al iniciar (no 9,81)                                                                            | Conclusión 9       |
 | GPS al arrancar (Fase 1)         | Esperar 3 lecturas seguidas con precisión ≤ 15 m antes de habilitar el arranque automático                          | Conclusión 11      |
-| Control manual (Fase 1)          | Control Bluetooth; botones de volumen no soportados                                                                 | Conclusión 12      |
+| Control manual (Fase 1)          | Control Bluetooth que mande `Enter` o teclas de página; teclas de volumen no soportadas                             | Conclusión 12      |
 
 ## Limitaciones conocidas de la medición
 

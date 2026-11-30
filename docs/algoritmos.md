@@ -10,7 +10,7 @@ Medidos en el Moto Edge 40 y el Redmi Note 12 Pro 4G ([`factibilidad.md`](factib
 - **GPS al arrancar:** se esperan 3 lecturas seguidas con precisión ≤ 15 m antes de habilitar el arranque automático (en frío la precisión llegó a 150 m).
 - **Deriva del GPS quieto:** hasta 2,0 km/h. Los umbrales de la tabla de arranque se mantienen; en Caminando son indispensables los 8 m recorridos y la precisión ≤ 15 m.
 - **Visión:** WebGPU fp16 a 252 px, ritmo de diseño 1,2 fps sostenidos y detección con un solo cuadro (ver la sección 7 y la decisión 0006).
-- **Control:** los botones de volumen no sirven (siempre cambian el volumen); se usa un control Bluetooth.
+- **Control:** las teclas de volumen (del teléfono o de un disparador Bluetooth) no llegan a la página: Android las consume antes que Chrome. Se usa un control que mande `Enter` o teclas de página, o los botones en pantalla.
 
 ## 1. Arranque y pausa automáticos
 
