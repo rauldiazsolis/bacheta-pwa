@@ -20,6 +20,8 @@
   "license": "MIT",
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
+    "fflate": "^0.8.3",
+    "idb": "^8.0.4",
     "preact": "^11.2.0"
   },
   "devDependencies": {
@@ -28,6 +30,7 @@
     "@preact/preset-vite": "^2.10.6",
     "@testing-library/preact": "^3.2.6",
     "eslint": "^10.16.0",
+    "fake-indexeddb": "^6.2.8",
     "globals": "^17.14.0",
     "happy-dom": "^21.0.4",
     "prettier": "^3.10.1",
