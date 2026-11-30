@@ -1,6 +1,6 @@
 {
   "name": "bacheta-pwa",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "PWA para relevar baches, veredas rotas y derrames de agua de forma autónoma y manos libres. 100 % en el navegador.",
   "scripts": {
     "dev": "vite",

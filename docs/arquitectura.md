@@ -23,40 +23,48 @@ Bacheta es 100 % client-side: no hay servidor propio. Todo el procesamiento (inc
                   src/workers/vision.worker.ts (modelo + líneas + agua)
 ```
 
-| Carpeta           | Responsabilidad                                                   | Puede importar de            |
-| ----------------- | ----------------------------------------------------------------- | ---------------------------- |
-| `src/core/`       | Lógica pura de dominio: tipos, puertos (interfaces), algoritmos.  | Solo `src/core/`             |
-| `src/hardware/`   | Adaptadores que implementan los puertos con APIs del navegador.   | `src/core/`                  |
-| `src/simulacion/` | Implementaciones sintéticas y reproducción de grabaciones.        | `src/core/`                  |
-| `src/workers/`    | Código que corre en Web Workers (visión).                         | `src/core/`, `src/hardware/` |
-| `src/ui/`         | Componentes Preact. Reciben estado y acciones; no tocan hardware. | `src/core/`                  |
-| `src/app/`        | Raíz de composición y punto de entrada.                           | Todo                         |
+| Carpeta           | Responsabilidad                                                                    | Puede importar de                            |
+| ----------------- | ---------------------------------------------------------------------------------- | -------------------------------------------- |
+| `src/core/`       | Lógica pura de dominio: tipos, puertos (interfaces), algoritmos.                   | Solo `src/core/`                             |
+| `src/hardware/`   | Adaptadores que implementan los puertos con APIs del navegador.                    | `src/core/`                                  |
+| `src/simulacion/` | Implementaciones sintéticas y reproducción de grabaciones.                         | `src/core/`                                  |
+| `src/workers/`    | Código que corre en Web Workers (visión).                                          | `src/core/`, `src/hardware/`                 |
+| `src/ui/`         | Componentes Preact. Reciben estado y acciones (`ServiciosApp`); no tocan hardware. | `src/core/`, `src/simulacion/` solo en tests |
+| `src/app/`        | Raíz de composición y punto de entrada.                                            | Todo                                         |
 
 Las reglas se verifican automáticamente: ESLint (`eslint.config.js`) prohíbe en `src/core/` los globales del navegador (`window`, `navigator`, `document`, `fetch`, `indexedDB`, `localStorage`, `performance`), leer el reloj con `Date.now()` o `new Date()` y las importaciones de otras capas; prohíbe en `src/ui/` importar de `src/hardware/`. `tests/arquitectura/capas.test.ts` comprueba que esas reglas sigan activas.
 
 ## Puertos
 
-Cada dependencia externa se modela como una interfaz en `src/core/puertos/` (se crean a partir de la Fase 0.5/1). Lista prevista:
+Cada dependencia externa se modela como una interfaz en `src/core/puertos/`:
 
-| Puerto                 | Real (`src/hardware/`)                         | Simulado / reproducción                                |
-| ---------------------- | ---------------------------------------------- | ------------------------------------------------------ |
-| `Reloj`                | `performance.now()` + `Date.now()`             | reloj manual controlado por el test o por la grabación |
-| `FuenteGPS`            | `navigator.geolocation.watchPosition`          | recorrido sintético / grabación                        |
-| `FuenteMovimiento`     | `DeviceMotionEvent` / `DeviceOrientationEvent` | golpes sintéticos / grabación                          |
-| `FuenteCamara`         | `getUserMedia`                                 | video de archivo / imágenes sintéticas                 |
-| `FuenteTeclas`         | `keydown` / `keyup` + botones en pantalla      | secuencias programadas / grabación                     |
-| `EstimadorProfundidad` | Transformers.js en Web Worker                  | mapas de profundidad sintéticos                        |
-| `DetectorVisual`       | 3 líneas + agua sobre el estimador             | — (se intercambia por otro detector, p. ej. YOLO)      |
-| `Repositorio`          | IndexedDB (`idb`)                              | en memoria / `fake-indexeddb`                          |
-| `Sonido`               | Web Audio API                                  | registro de tonos emitidos                             |
-| `PantallaEncendida`    | Screen Wake Lock API                           | no-op                                                  |
-| `Grabadora`            | `MediaRecorder` + registro de sensores         | —                                                      |
+| Puerto                  | Real (`src/hardware/`)                                    | Simulado / reproducción (`src/simulacion/`)             |
+| ----------------------- | --------------------------------------------------------- | ------------------------------------------------------- |
+| `Reloj`, `Temporizador` | `performance.now()` + `Date.now()`, `setTimeout`          | `RelojManual` (avanza con el test o con la grabación)   |
+| `FuenteGPS`             | `navigator.geolocation.watchPosition`                     | `CanalesReproduccion` (grabación o recorrido sintético) |
+| `FuenteMovimiento`      | `DeviceMotionEvent`                                       | `CanalesReproduccion`                                   |
+| `FuenteTeclas`          | `keydown` / `keyup`; botones en pantalla (`core/control`) | `CanalesReproduccion` + teclas en vivo                  |
+| `FuenteCamara`          | `getUserMedia` (720p; 480p al grabar)                     | imagen de calle sintética                               |
+| `CapturadorFotos`       | búfer de JPEG de la cámara; cuadro del video grabado      | búfer de BMP sintéticos                                 |
+| `GrabadoraVideo`        | `MediaRecorder`                                           | —                                                       |
+| `EstimadorProfundidad`  | Transformers.js en Web Worker                             | mapas de profundidad sintéticos                         |
+| `DetectorVisual`        | Fase 2: 3 líneas + agua sobre el estimador                | —                                                       |
+| `Repositorio`           | IndexedDB (`idb`)                                         | en memoria (mismo contrato de tests que IndexedDB)      |
+| `Sonido`                | Web Audio API                                             | registro de tonos                                       |
+| `PantallaEncendida`     | Screen Wake Lock API                                      | ninguna                                                 |
+| `Exportador`            | Web Share API con archivos / descarga                     | —                                                       |
+
+## Flujo de una sesión
+
+`ServicioRelevamiento` (`src/core/sesion/`) recibe las entradas (GPS, movimiento, teclas) y las pasa a `MotorSesion`, que es una función pura de la secuencia de eventos: arranque/pausa → gravedad, impactos y esquive → control → posición y odómetro → agrupamiento. El motor emite estados, detecciones, tonos y pedidos de foto; el servicio guarda en el `Repositorio`, pide las fotos al `CapturadorFotos`, suena por `Sonido` y, si se graba, entrega cada evento al `Grabador`. La misma clase corre en la calle, en una reproducción y en los tests.
+
+Una reproducción (`src/simulacion/reproduccion.ts`) arma un `ServicioRelevamiento` con `RelojManual` y `CanalesReproduccion`, y un `Reproductor` le entrega los eventos grabados en orden, avanzando el reloj (y el temporizador de los botones) hasta cada uno. Por eso la misma grabación produce siempre las mismas detecciones. El simulador genera grabaciones sintéticas con el mismo formato ([decisión 0007](decisiones/0007-formato-grabacion.md)).
 
 ## Modos de ejecución
 
 - **`real`:** hardware del teléfono.
 - **`reproduccion`:** una grabación cruda (video 480p + sensores con marcas de tiempo) alimenta todos los puertos de entrada, con el reloj sincronizado a la grabación. El resultado es determinista: la misma grabación produce siempre las mismas detecciones.
-- **`simulacion`:** datos sintéticos (recorrido GPS, golpes en Z, imágenes y mapas de profundidad) para probar desde la PC.
+- **`simulacion`** (`?modo=simulacion`): escenarios sintéticos (asfalto con baches, adoquín, charco, caminando) reproducidos al instante o al ritmo real, con el teclado y los botones en pantalla activos; usa una base IndexedDB aparte.
 
 La elección ocurre solo en `src/app/composicion.ts`, sin librería de inyección de dependencias: la app es chica, no necesita ámbitos anidados y los Web Workers se arman a mano de todos modos.
 

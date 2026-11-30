@@ -11,6 +11,8 @@ import { ConductorReproduccion, type VelocidadReproduccion } from '../core/graba
 import { ServicioRelevamiento } from '../core/sesion/servicioRelevamiento';
 import { CanalesReproduccion } from './canalesReproduccion';
 import { RelojManual } from './relojManual';
+import { combinarFuentesTeclas } from '../core/control/botonesPantalla';
+import type { FuenteTeclas } from '../core/puertos/teclas';
 
 export interface OpcionesReproduccion {
   readonly grabacion: Grabacion;
@@ -21,6 +23,11 @@ export interface OpcionesReproduccion {
   readonly versionApp: string;
   /** Fotos de evidencia (del video de la grabación o sintéticas), con el reloj de la reproducción. */
   readonly fotos?: (reloj: RelojControlable) => CapturadorFotos | null;
+  /**
+   * Teclas «en vivo» (teclado y botones en pantalla) sumadas a las grabadas,
+   * con el reloj de la reproducción: permiten probar el control en el simulador.
+   */
+  readonly teclasEnVivo?: (reloj: RelojControlable) => FuenteTeclas;
 }
 
 export interface Reproduccion {
@@ -51,7 +58,15 @@ export async function prepararReproduccion(op: OpcionesReproduccion): Promise<Re
     dispositivo: m.dispositivo,
   });
   const canales = new CanalesReproduccion();
-  await servicio.iniciar(canales, {
+  const extra = op.teclasEnVivo?.(reloj);
+  const entradas = extra
+    ? {
+        gps: canales.gps,
+        movimiento: canales.movimiento,
+        teclas: combinarFuentesTeclas(canales.teclas, extra),
+      }
+    : canales;
+  await servicio.iniciar(entradas, {
     perfil: PERFILES[m.perfil],
     control: m.control,
     origen: m.origen === 'simulacion' ? 'simulacion' : 'reproduccion',
