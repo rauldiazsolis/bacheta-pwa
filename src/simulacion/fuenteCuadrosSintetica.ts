@@ -14,7 +14,7 @@ export class FuenteCuadrosSintetica implements FuenteCuadros {
     private readonly alto = 144,
   ) {}
 
-  async capturar(): Promise<ImagenCodificada> {
+  capturar(): ImagenCodificada {
     const semilla = Math.floor(this.reloj.ahoraMs() / 1000) + 1;
     return codificarBMP(imagenCalleSintetica(this.ancho, this.alto, semilla));
   }

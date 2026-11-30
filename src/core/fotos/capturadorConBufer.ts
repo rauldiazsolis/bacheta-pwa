@@ -90,18 +90,25 @@ export class CapturadorConBufer implements CapturadorFotos {
     });
   }
 
-  private async tomar(): Promise<boolean> {
-    if (this.capturando) return false;
-    this.capturando = true;
+  private tomar(): Promise<boolean> {
+    if (this.capturando) return Promise.resolve(false);
     const t = this.reloj.ahoraMs();
-    try {
-      const imagen = await this.fuente.capturar();
+    const guardar = (imagen: ImagenCodificada | null) => {
       if (imagen) this.bufer.agregar({ ...imagen, t });
       return imagen !== null;
+    };
+    let resultado: ReturnType<FuenteCuadros['capturar']>;
+    try {
+      resultado = this.fuente.capturar();
     } catch {
-      return false;
-    } finally {
-      this.capturando = false;
+      return Promise.resolve(false);
     }
+    if (!(resultado instanceof Promise)) return Promise.resolve(guardar(resultado));
+    this.capturando = true;
+    return resultado
+      .then(guardar, () => false)
+      .finally(() => {
+        this.capturando = false;
+      });
   }
 }

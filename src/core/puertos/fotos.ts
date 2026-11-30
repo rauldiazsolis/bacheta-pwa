@@ -6,9 +6,13 @@ export interface ImagenCodificada {
   readonly alto: number;
 }
 
-/** Entrega cuadros comprimidos de la cámara (o de un video, o sintéticos). */
+/**
+ * Entrega cuadros comprimidos de la cámara (o de un video, o sintéticos).
+ * Puede responder sin promesa (fuentes sintéticas): así la reproducción
+ * instantánea toma cada cuadro en su instante.
+ */
 export interface FuenteCuadros {
-  capturar(): Promise<ImagenCodificada | null>;
+  capturar(): Promise<ImagenCodificada | null> | ImagenCodificada | null;
 }
 
 /** Foto de evidencia de un instante dado (del pasado reciente). */
